@@ -1,6 +1,7 @@
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+asyncio_mode = "auto"
 
 [tool.ruff]
 # Configuration de base pour Ruff (optionnel pour l'instat)
