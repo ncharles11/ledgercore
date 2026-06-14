@@ -1,0 +1,7 @@
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+# Configuration de base pour Ruff (optionnel pour l'instat)
+target-version = "py311"
