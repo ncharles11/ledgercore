@@ -56,7 +56,7 @@ For local development without Docker, you can use SQLite in-memory for integrati
 Clone the repository and start all services:
 
 ```bash
-git clone https://github.com/yourusername/ledgercore.git
+git clone https://github.com/ncharles11/ledgercore.git
 cd ledgercore
 docker compose up --build
 ```
