@@ -1,0 +1,101 @@
+services:
+  # ------------------------------------------------------------------ #
+  # Persistent stores                                                    #
+  # ------------------------------------------------------------------ #
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: ledgercore
+      POSTGRES_PASSWORD: ledgercore
+      POSTGRES_DB: ledgercore
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ledgercore -d ledgercore"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  # ------------------------------------------------------------------ #
+  # Application services                                                 #
+  # ------------------------------------------------------------------ #
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    command: >
+      uvicorn ledgercore.api.main:app
+      --host 0.0.0.0
+      --port 8000
+      --reload
+    environment:
+      DATABASE_URL: postgresql+asyncpg://ledgercore:ledgercore@postgres:5432/ledgercore
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: ${SECRET_KEY:-changeme-not-for-production}
+      SENDGRID_API_KEY: ${SENDGRID_API_KEY:-}
+      SENDGRID_FROM_EMAIL: ${SENDGRID_FROM_EMAIL:-noreply@example.com}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      # Live-reload in development: mount source directly into the container
+      - ./src:/app/src
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    command: >
+      celery -A ledgercore.infrastructure.tasks.celery_app worker
+      --loglevel=info
+      --concurrency=4
+    environment:
+      DATABASE_URL: postgresql+asyncpg://ledgercore:ledgercore@postgres:5432/ledgercore
+      REDIS_URL: redis://redis:6379/0
+      SENDGRID_API_KEY: ${SENDGRID_API_KEY:-}
+      SENDGRID_FROM_EMAIL: ${SENDGRID_FROM_EMAIL:-noreply@example.com}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  beat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    command: >
+      celery -A ledgercore.infrastructure.tasks.celery_app beat
+      --loglevel=info
+    environment:
+      DATABASE_URL: postgresql+asyncpg://ledgercore:ledgercore@postgres:5432/ledgercore
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:
