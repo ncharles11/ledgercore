@@ -30,6 +30,8 @@ dependencies = [
     "sendgrid>=6.11",
     # ASGI server
     "uvicorn[standard]>=0.30",
+    # Email validation (required by Pydantic's EmailStr)
+    "email-validator>=2.0",
 ]
 
 [project.optional-dependencies]
@@ -58,6 +60,7 @@ asyncio_mode = "auto"
 markers = [
     "integration: tests that hit a real database (SQLite or PostgreSQL)",
     "postgres: integration tests that require a live PostgreSQL instance",
+    "e2e: end-to-end HTTP tests via ASGI transport",
 ]
 
 # ---------------------------------------------------------------------------
