@@ -17,6 +17,8 @@ from starlette.requests import Request
 from starlette.responses import Response
 
 _AUTH_PREFIX = "/api/v1/auth"
+# Kubernetes probes are never rate-limited: kubelet calls them every few seconds.
+_EXEMPT_PATHS = frozenset({"/healthz", "/readyz"})
 _WINDOW_SECONDS = 60
 _STANDARD_LIMIT = 100
 _AUTH_LIMIT = 5
@@ -25,7 +27,7 @@ _AUTH_LIMIT = 5
 class RateLimitMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next: object) -> Response:  # type: ignore[override]
         redis = getattr(request.app.state, "redis", None)
-        if redis is None:
+        if redis is None or request.url.path in _EXEMPT_PATHS:
             return await call_next(request)  # type: ignore[operator]
 
         is_auth = request.url.path.startswith(_AUTH_PREFIX)

@@ -16,6 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from ledgercore.api.middleware.error_handler import register_error_handlers
 from ledgercore.api.middleware.rate_limit import RateLimitMiddleware
+from ledgercore.api.routers import health
 from ledgercore.api.routers.v1 import auth, invoices, quotes, webhooks
 
 
@@ -76,6 +77,7 @@ def create_app() -> FastAPI:
     # ------------------------------------------------------------------
     # Routers
     # ------------------------------------------------------------------
+    app.include_router(health.router)  # /healthz, /readyz (Kubernetes probes)
     _prefix = "/api/v1"
     app.include_router(auth.router, prefix=_prefix)
     app.include_router(invoices.router, prefix=_prefix)

@@ -1,0 +1,10 @@
+# Trivy exceptions (architecture §7.2). Justified, dated entries only.
+# Every entry: CVE ID, justification, owner, review date. Example:
+#
+# CVE-0000-00000
+#   justification: vulnerable code path (libfoo XML parser) is never called by this app
+#   owner: TODO
+#   review-by: 2027-01-31
+#
+# Trivy reads the first token of each non-comment line; keep the metadata in
+# comments directly above the ID.
