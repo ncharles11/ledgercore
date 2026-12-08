@@ -11,11 +11,11 @@ from __future__ import annotations
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ledgercore.api.deps import get_session
 from ledgercore.application.invoices.create_invoice import CreateInvoice
 from ledgercore.application.invoices.validate_invoice import ValidateInvoice
 from ledgercore.application.quotes.convert_quote_to_invoice import ConvertQuoteToInvoice
 from ledgercore.application.quotes.create_quote import CreateQuote
-from ledgercore.api.deps import get_session
 from ledgercore.infrastructure.clock import SystemClock
 from ledgercore.infrastructure.db.numbering import SqlAlchemyNumberAllocator
 from ledgercore.infrastructure.db.unit_of_work import SqlAlchemyUnitOfWork

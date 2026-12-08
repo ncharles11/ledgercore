@@ -40,8 +40,9 @@ async def list_webhooks(
     session: AsyncSession = Depends(get_session),
 ) -> list[WebhookSubscriptionResponse]:
     from sqlalchemy import select
-    from ledgercore.infrastructure.db.models import WebhookSubscriptionModel
+
     from ledgercore.infrastructure.db.mappers import webhook_orm_to_entity
+    from ledgercore.infrastructure.db.models import WebhookSubscriptionModel
 
     result = await session.execute(
         select(WebhookSubscriptionModel).where(

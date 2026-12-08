@@ -5,15 +5,15 @@ import uuid
 from dataclasses import dataclass, field
 from decimal import Decimal
 
-from ledgercore.domain.shared.errors import InvalidAmount
-from ledgercore.domain.shared.money import Money
-from ledgercore.domain.shared.vat import VatRate
 from ledgercore.domain.documents.value_objects import (
     DiscountSpec,
     DocumentNumber,
     InvoiceStatus,
     QuoteStatus,
 )
+from ledgercore.domain.shared.errors import InvalidAmount
+from ledgercore.domain.shared.money import Money
+from ledgercore.domain.shared.vat import VatRate
 
 
 @dataclass(frozen=True)

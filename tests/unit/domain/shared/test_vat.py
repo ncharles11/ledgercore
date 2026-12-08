@@ -7,7 +7,6 @@ import pytest
 from ledgercore.domain.shared.money import Money
 from ledgercore.domain.shared.vat import VatRate
 
-
 # ---------------------------------------------------------------------------
 # Membership
 # ---------------------------------------------------------------------------

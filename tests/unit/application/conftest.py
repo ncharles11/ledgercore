@@ -29,7 +29,6 @@ from ledgercore.application.quotes.create_quote import (
     CreateQuoteResult,
 )
 from ledgercore.domain.shared.vat import VatRate
-
 from tests.unit.application.fakes import (
     FakeClock,
     FakeNumberAllocator,

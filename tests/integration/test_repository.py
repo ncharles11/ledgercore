@@ -35,7 +35,6 @@ from ledgercore.infrastructure.db.repositories import (
 )
 from ledgercore.infrastructure.db.unit_of_work import SqlAlchemyUnitOfWork
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -152,7 +151,6 @@ async def test_invoice_upsert_updates_in_place(async_session: AsyncSession) -> N
     await async_session.commit()
 
     # Transition to SENT: build new frozen entity (immutable domain pattern)
-    import dataclasses
 
     from ledgercore.domain.documents.state_machine import transition_invoice
 

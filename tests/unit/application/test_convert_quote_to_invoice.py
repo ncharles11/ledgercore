@@ -25,7 +25,6 @@ from ledgercore.domain.documents.value_objects import (
 )
 from ledgercore.domain.shared.errors import PermissionDenied
 from ledgercore.domain.shared.vat import VatRate
-
 from tests.unit.application.fakes import FIXED_DATE, FakeUoW
 
 _OTHER_COMPANY_ID = uuid.UUID("00000000-0000-0000-0000-0000000000ff")

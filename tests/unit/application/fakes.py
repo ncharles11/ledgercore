@@ -31,7 +31,7 @@ from ledgercore.domain.documents.entities import Invoice, Quote
 from ledgercore.domain.documents.value_objects import DocumentNumber, InvoiceStatus
 
 # A fixed "now" so every time-dependent assertion is deterministic.
-FIXED_DATETIME = datetime.datetime(2026, 6, 14, 12, 0, 0, tzinfo=datetime.timezone.utc)
+FIXED_DATETIME = datetime.datetime(2026, 6, 14, 12, 0, 0, tzinfo=datetime.UTC)
 FIXED_DATE = datetime.date(2026, 6, 14)
 
 

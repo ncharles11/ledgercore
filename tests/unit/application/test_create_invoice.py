@@ -20,7 +20,6 @@ from ledgercore.domain.documents.value_objects import (
 )
 from ledgercore.domain.shared.errors import InvalidAmount
 from ledgercore.domain.shared.vat import VatRate
-
 from tests.unit.application.fakes import FakeUoW
 
 _ISSUE_DATE = datetime.date(2026, 6, 14)

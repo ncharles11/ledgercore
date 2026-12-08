@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import datetime
 import uuid
-from decimal import Decimal
 
 from pydantic import BaseModel, field_validator
 
@@ -11,7 +10,6 @@ from ledgercore.api.schemas.invoices import (
     DocumentTotalsSchema,
     LineItemIn,
     LineItemOut,
-    MoneySchema,
 )
 
 # ---------------------------------------------------------------------------

@@ -9,7 +9,7 @@ class SystemClock(Clock):
     """Wall-clock adapter using system UTC time."""
 
     def now(self) -> datetime.datetime:
-        return datetime.datetime.now(datetime.timezone.utc)
+        return datetime.datetime.now(datetime.UTC)
 
     def today(self) -> datetime.date:
         return self.now().date()

@@ -79,7 +79,7 @@ async def login(
     try:
         _ph.verify(user.hashed_password, body.password)
     except VerifyMismatchError:
-        raise HTTPException(status_code=401, detail="Invalid credentials")
+        raise HTTPException(status_code=401, detail="Invalid credentials") from None
 
     if _ph.check_needs_rehash(user.hashed_password):
         import dataclasses

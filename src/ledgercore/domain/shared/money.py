@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
-from typing import Union
 
 # ---------------------------------------------------------------------------
 # Centralised rounding policy — single source of truth for the whole domain.
@@ -12,7 +11,7 @@ _ROUNDING = ROUND_HALF_UP
 _PLACES = Decimal("0.01")
 
 
-def _coerce(value: Union[int, str, Decimal]) -> Decimal:
+def _coerce(value: int | str | Decimal) -> Decimal:
     return value if isinstance(value, Decimal) else Decimal(str(value))
 
 
@@ -48,11 +47,11 @@ class Money:
         self._check_currency(other)
         return Money(self.amount - other.amount, self.currency)
 
-    def __mul__(self, factor: Union[Decimal, int, str]) -> Money:
+    def __mul__(self, factor: Decimal | int | str) -> Money:
         """Scale by a dimensionless factor (VAT rate, discount ratio, quantity)."""
         return Money(self.amount * _coerce(factor), self.currency)
 
-    def __rmul__(self, factor: Union[Decimal, int, str]) -> Money:
+    def __rmul__(self, factor: Decimal | int | str) -> Money:
         return self.__mul__(factor)
 
     def __neg__(self) -> Money:
@@ -112,7 +111,7 @@ class Money:
     # ------------------------------------------------------------------
 
     @classmethod
-    def of(cls, amount: Union[int, str, Decimal], currency: str = "EUR") -> Money:
+    def of(cls, amount: int | str | Decimal, currency: str = "EUR") -> Money:
         """Primary factory; accepts int, str, or Decimal."""
         return cls(_coerce(amount), currency)
 

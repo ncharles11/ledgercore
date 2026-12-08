@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import uuid
 
 from ledgercore.infrastructure.tasks.celery_app import celery_app
@@ -52,11 +53,11 @@ def generate_pdf_task(self, invoice_id_str: str) -> None:  # type: ignore[misc]
 )
 def send_invoice_email_task(self, invoice_id_str: str) -> None:  # type: ignore[misc]
     async def _inner() -> None:
+        from ledgercore.application.ports.mailer import EmailMessage
         from ledgercore.config import get_settings
         from ledgercore.infrastructure.db.repositories import SqlAlchemyInvoiceRepo
         from ledgercore.infrastructure.db.session import get_session_factory
         from ledgercore.infrastructure.email.sendgrid_mailer import SendGridMailer
-        from ledgercore.application.ports.mailer import EmailMessage
         from ledgercore.infrastructure.pdf.weasyprint_renderer import WeasyPrintRenderer
 
         settings = get_settings()
@@ -104,11 +105,11 @@ def send_invoice_email_task(self, invoice_id_str: str) -> None:  # type: ignore[
 )
 def send_quote_email_task(self, quote_id_str: str) -> None:  # type: ignore[misc]
     async def _inner() -> None:
+        from ledgercore.application.ports.mailer import EmailMessage
         from ledgercore.config import get_settings
         from ledgercore.infrastructure.db.repositories import SqlAlchemyQuoteRepo
         from ledgercore.infrastructure.db.session import get_session_factory
         from ledgercore.infrastructure.email.sendgrid_mailer import SendGridMailer
-        from ledgercore.application.ports.mailer import EmailMessage
         from ledgercore.infrastructure.pdf.weasyprint_renderer import WeasyPrintRenderer
 
         settings = get_settings()
@@ -189,7 +190,8 @@ def deliver_webhook_task(self, event_type: str, payload_json: str) -> None:  # t
                     msg=f"{timestamp}.{payload_json}".encode(),
                     digestmod=hashlib.sha256,
                 ).hexdigest()
-                try:
+                # Non-fatal per-subscription failure; the task is retried as a whole.
+                with contextlib.suppress(httpx.HTTPError):
                     await client.post(
                         sub.url,
                         content=payload_bytes,
@@ -199,8 +201,6 @@ def deliver_webhook_task(self, event_type: str, payload_json: str) -> None:  # t
                             "X-LedgerCore-Event": event_type,
                         },
                     )
-                except httpx.HTTPError:
-                    pass  # non-fatal per-subscription failure; task is retried as a whole
 
     try:
         _run(_inner())

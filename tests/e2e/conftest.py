@@ -40,12 +40,12 @@ async def async_session() -> AsyncGenerator[AsyncSession, None]:
 
 @pytest.fixture
 async def client(async_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
-    from ledgercore.api.deps import get_session
     from ledgercore.api.composition import get_validate_invoice_uc
+    from ledgercore.api.deps import get_session
     from ledgercore.api.main import app
     from ledgercore.application.invoices.validate_invoice import ValidateInvoice
-    from ledgercore.infrastructure.db.unit_of_work import SqlAlchemyUnitOfWork
     from ledgercore.infrastructure.clock import SystemClock
+    from ledgercore.infrastructure.db.unit_of_work import SqlAlchemyUnitOfWork
     from tests.unit.application.fakes import FakeNumberAllocator, FakeTaskDispatcher
 
     # Shared fakes — created once per test so state (seq counters) is isolated.

@@ -47,7 +47,7 @@ async def get_session() -> AsyncGenerator[AsyncSession, None]:
 def create_access_token(user: User) -> str:
     import datetime
 
-    now = datetime.datetime.now(datetime.timezone.utc)
+    now = datetime.datetime.now(datetime.UTC)
     payload: dict[str, Any] = {
         "sub": str(user.id),
         "company_id": str(user.company_id),
@@ -62,7 +62,7 @@ def create_access_token(user: User) -> str:
 def create_refresh_token(user: User) -> str:
     import datetime
 
-    now = datetime.datetime.now(datetime.timezone.utc)
+    now = datetime.datetime.now(datetime.UTC)
     payload: dict[str, Any] = {
         "sub": str(user.id),
         "iat": now,
@@ -81,9 +81,9 @@ def decode_token(token: str, expected_type: str) -> dict[str, Any]:
             algorithms=[_ALGORITHM],
         )
     except jwt.ExpiredSignatureError:
-        raise HTTPException(status_code=401, detail="Token expired")
+        raise HTTPException(status_code=401, detail="Token expired") from None
     except jwt.InvalidTokenError:
-        raise HTTPException(status_code=401, detail="Invalid token")
+        raise HTTPException(status_code=401, detail="Invalid token") from None
 
     if payload.get("type") != expected_type:
         raise HTTPException(status_code=401, detail="Invalid token type")

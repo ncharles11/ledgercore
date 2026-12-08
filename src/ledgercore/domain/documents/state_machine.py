@@ -2,13 +2,13 @@ from __future__ import annotations
 
 import dataclasses
 
-from ledgercore.domain.shared.errors import IllegalTransition, ImmutableDocument
 from ledgercore.domain.documents.entities import Invoice, Quote
 from ledgercore.domain.documents.value_objects import (
     DocumentNumber,
     InvoiceStatus,
     QuoteStatus,
 )
+from ledgercore.domain.shared.errors import IllegalTransition, ImmutableDocument
 
 # ---------------------------------------------------------------------------
 # Allowed transitions (requirements §2.2)

@@ -4,11 +4,10 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from decimal import Decimal
 
-from ledgercore.domain.shared.money import Money
-from ledgercore.domain.shared.vat import VatRate
 from ledgercore.domain.documents.entities import LineItem
 from ledgercore.domain.documents.value_objects import DiscountSpec, DiscountType
-
+from ledgercore.domain.shared.money import Money
+from ledgercore.domain.shared.vat import VatRate
 
 # ---------------------------------------------------------------------------
 # Result value objects

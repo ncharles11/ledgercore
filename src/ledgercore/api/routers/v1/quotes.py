@@ -14,10 +14,13 @@ from ledgercore.application.quotes.convert_quote_to_invoice import (
     ConvertQuoteToInvoice,
     ConvertQuoteToInvoiceCommand,
 )
-from ledgercore.application.quotes.create_quote import CreateQuote, CreateQuoteCommand, LineItemInput
+from ledgercore.application.quotes.create_quote import (
+    CreateQuote,
+    CreateQuoteCommand,
+    LineItemInput,
+)
 from ledgercore.domain.documents.calculation import compute_document_totals
 from ledgercore.domain.documents.entities import Quote
-from ledgercore.domain.documents.value_objects import DiscountType
 from ledgercore.domain.identity.entities import User
 from ledgercore.domain.shared.vat import VatRate
 from ledgercore.infrastructure.db.repositories import SqlAlchemyQuoteRepo
@@ -74,8 +77,9 @@ async def list_quotes(
 ) -> list[QuoteResponse]:
     from sqlalchemy import select
     from sqlalchemy.orm import selectinload
-    from ledgercore.infrastructure.db.models import QuoteModel
+
     from ledgercore.infrastructure.db.mappers import quote_orm_to_entity
+    from ledgercore.infrastructure.db.models import QuoteModel
 
     result = await session.execute(
         select(QuoteModel)
@@ -150,7 +154,9 @@ async def convert_to_invoice(
     try:
         due_date = datetime.date.fromisoformat(due_date_raw)
     except ValueError:
-        raise HTTPException(status_code=422, detail="due_date must be ISO 8601 (YYYY-MM-DD)")
+        raise HTTPException(
+            status_code=422, detail="due_date must be ISO 8601 (YYYY-MM-DD)"
+        ) from None
 
     result = await uc.execute(
         ConvertQuoteToInvoiceCommand(

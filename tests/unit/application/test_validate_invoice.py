@@ -24,7 +24,6 @@ from ledgercore.application.invoices.validate_invoice import (
 from ledgercore.domain.documents.value_objects import DocumentNumber, InvoiceStatus
 from ledgercore.domain.shared.errors import ImmutableDocument, PermissionDenied
 from ledgercore.domain.shared.vat import VatRate
-
 from tests.unit.application.fakes import (
     CommitOrderRecordingUoW,
     FailingOnCommitUoW,

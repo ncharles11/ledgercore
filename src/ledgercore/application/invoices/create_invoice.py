@@ -5,12 +5,11 @@ import uuid
 from dataclasses import dataclass, field
 from decimal import Decimal
 
+from ledgercore.application.ports.unit_of_work import UnitOfWork
 from ledgercore.domain.documents.entities import Invoice, LineItem
 from ledgercore.domain.documents.value_objects import DiscountSpec
 from ledgercore.domain.shared.money import Money
 from ledgercore.domain.shared.vat import VatRate
-from ledgercore.application.ports.unit_of_work import UnitOfWork
-
 
 # ---------------------------------------------------------------------------
 # Command / Result  (plain dataclasses — no Pydantic; the API layer converts)

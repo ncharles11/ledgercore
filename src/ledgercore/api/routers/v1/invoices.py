@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import uuid
-from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -22,7 +21,10 @@ from ledgercore.application.invoices.create_invoice import (
     CreateInvoiceCommand,
     LineItemInput,
 )
-from ledgercore.application.invoices.validate_invoice import ValidateInvoice, ValidateInvoiceCommand
+from ledgercore.application.invoices.validate_invoice import (
+    ValidateInvoice,
+    ValidateInvoiceCommand,
+)
 from ledgercore.domain.documents.calculation import compute_document_totals
 from ledgercore.domain.documents.entities import Invoice
 from ledgercore.domain.documents.value_objects import DiscountSpec, DiscountType, InvoiceStatus
@@ -113,7 +115,7 @@ async def list_invoices(
         try:
             invoice_status = InvoiceStatus(status)
         except ValueError:
-            raise HTTPException(status_code=422, detail=f"Unknown status: {status!r}")
+            raise HTTPException(status_code=422, detail=f"Unknown status: {status!r}") from None
 
     repo = SqlAlchemyInvoiceRepo(session)
     invoices = await repo.list_by_company(
