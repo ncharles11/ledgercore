@@ -6,8 +6,8 @@ Uses an in-memory SQLite database (no Postgres required) and overrides:
     so that the PostgreSQL-specific ON CONFLICT numbering and Redis/Celery
     task dispatch are not triggered.
 
-The FastAPI lifespan runs normally; Redis will be unavailable so
-``app.state.redis`` is set to ``None`` and rate limiting is silently skipped.
+Redis is not running in tests: the rate limiter fails open (requests pass,
+no rate-limit headers) whether ``app.state.redis`` is unset or unreachable.
 """
 from __future__ import annotations
 

@@ -8,9 +8,11 @@ Usage (production via docker-compose):
 """
 from __future__ import annotations
 
+import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
+import redis.asyncio as aioredis
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -18,31 +20,34 @@ from ledgercore.api.middleware.error_handler import register_error_handlers
 from ledgercore.api.middleware.rate_limit import RateLimitMiddleware
 from ledgercore.api.routers import health
 from ledgercore.api.routers.v1 import auth, invoices, quotes, webhooks
+from ledgercore.config import get_settings
+
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
-    """Application lifespan: open Redis on startup, close on shutdown."""
+    """Application lifespan: create the Redis client on startup, close it on shutdown.
+
+    The client is always created, even if Redis is unreachable at startup:
+    redis-py connects lazily and reconnects on later commands, so rate limiting
+    resumes on its own once Redis is back (see RateLimitMiddleware).
+    """
+    app.state.redis = aioredis.from_url(
+        get_settings().redis_url,
+        socket_connect_timeout=1,
+        socket_timeout=1,
+        decode_responses=True,
+    )
+    app.state.redis_retry_at = 0.0
     try:
-        import redis.asyncio as aioredis
-
-        from ledgercore.config import get_settings
-
-        r = aioredis.from_url(
-            get_settings().redis_url,
-            socket_connect_timeout=1,
-            decode_responses=True,
-        )
-        await r.ping()
-        app.state.redis = r
+        await app.state.redis.ping()
     except Exception:
-        # Fail open — rate limiting is disabled when Redis is unavailable.
-        app.state.redis = None
+        logger.warning("Redis unreachable at startup; rate limiting fails open until it is back")
 
     yield
 
-    if getattr(app.state, "redis", None) is not None:
-        await app.state.redis.aclose()
+    await app.state.redis.aclose()
 
 
 def create_app() -> FastAPI:
